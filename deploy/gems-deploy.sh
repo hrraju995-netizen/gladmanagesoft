@@ -21,6 +21,10 @@ if [[ -f "$state/live-commit" && $(<"$state/live-commit") == "$commit" ]]; then
     echo "GEMS is already serving $commit"
     exit 0
 fi
+if [[ -f "$state/failed-commit" && $(<"$state/failed-commit") == "$commit" ]]; then
+    echo "GEMS is keeping the previous release. $commit failed on its last attempt."
+    exit 0
+fi
 
 previous=$(readlink -f "$base/current")
 [[ "$previous" == "$base/release" || "$previous" == "$base/releases/"* ]]
@@ -62,6 +66,13 @@ healthy() {
 }
 
 # Build with the GEMS service identity. Repository code never runs as root.
+mark_failed_build() {
+    status=$?
+    if (( status != 0 )); then
+        printf '%s\n' "$commit" > "$state/failed-commit"
+    fi
+}
+trap mark_failed_build EXIT
 git --git-dir="$repo" archive "$commit" | as_gems tar --no-same-permissions -xf - -C "$release"
 [[ -d "$release/backend" && ! -L "$release/backend" && -d "$release/frontend" && ! -L "$release/frontend" ]]
 as_gems ln -s "$state/config/backend.env" "$release/backend/.env"
@@ -92,6 +103,7 @@ recover() {
     if (( finished )); then
         exit "$status"
     fi
+    printf '%s\n' "$commit" > "$state/failed-commit"
     echo "GEMS activation failed. Restoring the previous release." >&2
     if ! systemctl stop "${services[@]}"; then
         exit "$status"
@@ -140,6 +152,7 @@ systemctl start "${services[@]}"
 healthy
 printf '%s\n' "$commit" > "$state/live-commit.next"
 mv -Tf "$state/live-commit.next" "$state/live-commit"
+rm -f -- "$state/failed-commit"
 finished=1
 rm -f -- "$state/maintenance"
 echo "GEMS deployed $commit"

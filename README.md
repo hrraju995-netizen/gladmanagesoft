@@ -90,7 +90,7 @@ Push to `main` in [gladmanagesoft](https://github.com/hrraju995-netizen/gladmana
 
 The production environment, SQLite database and uploads are stored on the VPS. The deploy script takes a verified SQLite backup before running migrations. A failed activation restores the previous GEMS release and the backup made immediately before the migration.
 
-Check a deployment on the VPS with `journalctl -u gems-psms-deploy.service -n 60 --no-pager`. The current commit is recorded in `/srv/gems/deployment/live-commit`. The installed deploy script is maintained separately from application releases so an application push cannot replace the host-side script.
+Check a deployment on the VPS with `journalctl -u gems-psms-deploy.service -n 60 --no-pager`. The current commit is recorded in `/srv/gems/deployment/live-commit`. If a revision fails, the previous release stays active and the timer waits for a new commit. The installed deploy script is maintained separately from application releases so an application push cannot replace the host-side script.
 
 ## Documentation Files
 
