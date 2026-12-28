@@ -1,0 +1,9 @@
+[Unit]
+Description=Deploy GEMS PSMS from the GitHub main branch
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/gems-psms-deploy
+TimeoutStartSec=20min

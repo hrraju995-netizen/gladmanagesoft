@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the GEMS GitHub main branch for deployments
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=10s
+Unit=gems-psms-deploy.service
+
+[Install]
+WantedBy=timers.target
