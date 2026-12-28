@@ -253,8 +253,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </h2>
               <p className="text-xs text-slate-500 mt-1">
                 {lang === 'bn'
-                  ? 'আপনার অনুমোদিত ইমেইল ও পাসওয়ার্ড দিয়ে ড্যাশবোর্ডে প্রবেশ করুন।'
-                  : 'Sign in with your authorized email and password to continue.'}
+                  ? 'প্রিন্টার, স্টক ও সার্ভিস রিপোর্ট পরিচালনা করতে লগইন করুন।'
+                  : 'Sign in to manage printers, inventory, and service reports.'}
               </p>
             </div>
 
